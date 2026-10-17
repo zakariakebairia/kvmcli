@@ -1,5 +1,15 @@
 package main
 
+import (
+	"fmt"
+	"os"
+
+	"github.com/zakariakebairia/kvmcli/cmd"
+)
+
 func main() {
-	// Execute the CLI commands defined in the cmd package.
+	if err := cmd.Execute(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
 }
