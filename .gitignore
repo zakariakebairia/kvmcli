@@ -1,0 +1,3 @@
+/kvmcli
+*.db
+.env
