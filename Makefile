@@ -1,18 +1,16 @@
 BINARY := kvmcli
 
-QEMU_IMG := $(shell which qemu-img)
-
-VERSION := $(shell git describe --tags --always --dirty)
-COMMIT  := $(shell git rev-parse --short HEAD)
+VERSION := $(or $(shell git describe --tags --always --dirty 2>/dev/null),dev)
+COMMIT  := $(or $(shell git rev-parse --short HEAD 2>/dev/null),none)
 BUILD_DATE := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 PROJECT := github.com/zakariakebairia/kvmcli
 
 LDFLAGS := \
+	-s -w \
 	-X $(PROJECT)/cmd.Version=$(VERSION) \
 	-X $(PROJECT)/cmd.Commit=$(COMMIT) \
-	-X $(PROJECT)/cmd.BuildDate=$(BUILD_DATE) \
-	-X $(PROJECT)/vm.QemuImgBinary=$(QEMU_IMG)
+	-X $(PROJECT)/cmd.BuildDate=$(BUILD_DATE)
 
 .PHONY: \
 	build \
@@ -26,10 +24,12 @@ LDFLAGS := \
 build:
 	@echo "Building $(BINARY)..."
 	@go build \
+		-trimpath \
 		-ldflags "$(LDFLAGS)" \
 		-o $(BINARY) .
 
 install: build
+	@mkdir -p ~/.local/bin
 	@cp $(BINARY) ~/.local/bin/
 
 clean:
